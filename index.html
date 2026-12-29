@@ -87,7 +87,7 @@ dialog.one nav{margin:0}dialog.one nav button{padding:12px 14px;white-space:nowr
   <div class="st"><b id="fuel"></b><span>ลิตร</span></div>
   <div class="st"><b id="live">--</b><span>กม./ลิตร สด</span></div>
   <div class="st"><b id="trip"></b><span>TRIP km</span></div>
-  <div class="st"><b id="max"></b><span>MAX km/h</span></div>
+  <div class="st"><b id="max"></b><span>MAX (แตะล้าง)</span></div>
  </div>
 </main>
 <nav><button id="start">เริ่ม</button><button id="add">เติมน้ำมัน</button><button id="full">เติมเต็มถัง</button><button id="set">ตั้งค่า</button><button id="fs">⛶ เต็มจอ</button></nav>
@@ -100,11 +100,25 @@ let s={tank:8.1,kmpl:48,fuel:0,trip:0,max:0,used:0,added:0,hasFull:false,odo:0};
 try{Object.assign(s,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 // ค่าเริ่มต้น PCX 160 ปี 2021
 if(!s.pcx){Object.assign(s,{tank:8.1,kmpl:48,hasFull:false,pcx:1})}
+if(!s.v2){s.max=0;s.v2=1} // ล้าง MAX ที่เพี้ยนจากเวอร์ชันก่อน
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+// เข็มและตัวเลขไหลเข้าหาค่าล่าสุดจาก GPS ทุกเฟรม
+let target=0,shown=0,raf=0,prevT=0;
+function paint(){
+ $('speed').textContent=Math.round(shown);
+ $('arc').setAttribute('stroke-dasharray',(Math.min(shown,160)/160*443).toFixed(1)+' 591');
+}
+function glide(t){
+ const dt=Math.min(.1,prevT?(t-prevT)/1000:.016);prevT=t;
+ shown+=(target-shown)*(1-Math.exp(-dt/.35));
+ if(Math.abs(target-shown)<.1){shown=target;raf=0;prevT=0}else raf=requestAnimationFrame(glide);
+ paint();
+}
 function setSpeed(v){
  $('live').textContent=v?Math.round(s.kmpl*factor(v)):'--';
- $('speed').textContent=v==null?'--':Math.round(v);
- $('arc').setAttribute('stroke-dasharray',(Math.min(v||0,160)/160*443)+' 591');
+ if(v==null){cancelAnimationFrame(raf);raf=0;prevT=0;target=shown=0;paint();$('speed').textContent='--';return}
+ target=v;
+ if(!raf){if(shown===target)paint();else raf=requestAnimationFrame(glide)}
 }
 for(let v=0;v<=160;v+=20){const a=(135+v/160*270)*Math.PI/180;
  $('ticks').insertAdjacentHTML('beforeend',`<text x="${100+69*Math.cos(a)}" y="${103.5+69*Math.sin(a)}">${v}</text>`)}
@@ -133,30 +147,63 @@ function dist(a,b){
  return 12742*Math.asin(Math.sqrt(x));
 }
 let last=null,watch=null,seen=0,lock=null;
+// ---------- กรองความเร็ว ----------
+let cur=0,anchor=null,jump=0,moving=0,raw=[],lastT=0;
+function resetSpeed(){lastT=0;cur=0;anchor=null;jump=0;moving=0;raw=[]}
+function measure(c,t){
+ // ใช้ความเร็วที่ชิป GPS วัดเองก่อน
+ if(c.speed!=null&&c.speed>=0){anchor={c,t};return[c.speed*3.6,1]}
+ // ไม่มีค่า: คิดจากตำแหน่งเฉพาะเมื่อขยับเกินค่าคลาดเคลื่อนชัดเจน
+ if(!anchor){anchor={c,t};return null}
+ const dt=(t-anchor.t)/1000,d=dist(anchor.c,c)*1000;
+ if(dt<3)return null; // ยังไม่มีค่าใหม่ คงเลขเดิมไว้
+ const ok=c.accuracy<=20&&anchor.c.accuracy<=20&&d>c.accuracy+anchor.c.accuracy;
+ if(!ok&&dt<6)return null;
+ anchor={c,t};
+ return[ok?d/dt*3.6:0,1];
+}
+function filter(r,t){
+ if(!r||r[0]>180)return cur;
+ const v=r[0],base=raw.length?raw[raw.length-1]:0;
+ // เร่งหรือเบรกเร็วเกินรถจริง = ค่ากระโดด รอให้ยืนยันติดกัน 4 ครั้งก่อนเชื่อ
+ const span=Math.max(1,Math.min(lastT?(t-lastT)/1000:1,5));lastT=t;
+ if(v>base+20*span||v<base-45*span){if(++jump<4)return cur;raw=[]}
+ jump=0;
+ raw.push(v);if(raw.length>3)raw.shift();
+ const m=[...raw].sort((a,b)=>a-b)[raw.length>>1];
+ // จอดอยู่: ต้องเห็นว่าขยับจริงติดกัน 3 ครั้งก่อนขึ้นเลข
+ if(m<4){moving=0;return 0}
+ moving+=r[1];if(moving<3&&!cur)return 0;
+ return cur?cur+(m-cur)*.7:m;
+}
 function onPos(p){
  const c=p.coords;
  here=[c.latitude,c.longitude];initMap();map&&dot.setLatLng(here);
- if(c.accuracy>40){$('status').textContent='สัญญาณ GPS อ่อน';return}
  seen=Date.now();
+ if(c.accuracy>35){$('status').textContent='กำลังจับ GPS ±'+Math.round(c.accuracy)+' ม. (ยังไม่แม่น)';return}
  const dt=last?(p.timestamp-last.t)/1000:0;
  if(last&&dt<=0)return;
- const d=last?dist(last.c,c):0;
- let v=(c.speed!=null&&c.speed>=0)?c.speed*3.6:(dt?d/dt*3600:0);
- if(v<3||v>220)v=0;
+ if(dt>10)resetSpeed();
+ cur=filter(measure(c,p.timestamp),p.timestamp);
+ const v=cur<2?0:cur;
  if(dt&&dt<=5)move(v*dt/3600,v);
- else if(dt&&dt<=300&&d>0.03)move(d,d/dt*3600); // สัญญาณหายช่วงสั้น ๆ
+ else if(dt&&dt<=300){ // สัญญาณหายช่วงสั้น ๆ
+  const d=dist(last.c,c),avg=d/dt*3600;
+  if(d*1000>50+c.accuracy+last.c.accuracy&&avg<120)move(d,avg);
+ }
  last={c,t:p.timestamp};
- if(v>s.max&&c.accuracy<=20)s.max=v;
+ if(v>s.max&&c.speed>=0&&c.speed!=null&&c.accuracy<=20&&!jump)s.max=v;
  setSpeed(v);
  navUpdate(c,v);
  $('status').textContent='GPS ±'+Math.round(c.accuracy)+' ม.';
  save();draw();
 }
 async function awake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
+$('max').parentNode.onclick=()=>{s.max=0;save();draw()};
 $('start').onclick=()=>{
  if(!navigator.geolocation){$('status').textContent='เครื่องนี้ใช้ GPS ไม่ได้';return}
  if(watch!=null)navigator.geolocation.clearWatch(watch);
- last=null;$('status').textContent='กำลังหา GPS...';
+ last=null;resetSpeed();$('status').textContent='กำลังหา GPS...';
  watch=navigator.geolocation.watchPosition(onPos,e=>{$('status').textContent=e.code==1?'ยังไม่ได้อนุญาตตำแหน่ง ไปเปิดในการตั้งค่า':'หา GPS ไม่เจอ'},{enableHighAccuracy:true,maximumAge:0});
  awake();
 };
