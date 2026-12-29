@@ -50,6 +50,16 @@ body.full #exit{display:block}
 #mapbtns{position:absolute;z-index:1000;left:6px;right:6px;bottom:16px;display:flex;gap:6px}
 #mapbtns button{padding:9px 4px;font-size:15px;background:#000d}
 .res{display:block;width:100%;text-align:left;margin-top:8px;padding:10px;font-size:14px}
+dialog{margin-top:max(6px,env(safe-area-inset-top));max-height:92dvh;overflow:auto}
+@media (orientation:landscape){
+dialog{width:min(94vw,600px);padding:10px}
+dialog.one form{display:flex;gap:8px;align-items:center}
+dialog.one #fields{flex:1;min-width:0}
+dialog.one label{display:none}
+dialog.one nav{margin:0}dialog.one nav button{padding:12px 14px;white-space:nowrap}
+}
+@media (orientation:landscape) and (max-height:360px){.st b{font-size:15px}#rangebox b{font-size:20px}#clock{font-size:18px}.st span{font-size:9px}}
+#hint{display:none;position:fixed;z-index:3000;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,380px);background:#1c1c1e;border:1px solid #456;border-radius:14px;padding:16px;line-height:1.6;text-align:center}
 </style></head><body>
 <div id="status">แตะ "เริ่ม" เพื่อเปิด GPS</div>
 <main>
@@ -81,6 +91,7 @@ body.full #exit{display:block}
  </div>
 </main>
 <nav><button id="start">เริ่ม</button><button id="add">เติมน้ำมัน</button><button id="full">เติมเต็มถัง</button><button id="set">ตั้งค่า</button><button id="fs">⛶ เต็มจอ</button></nav>
+<div id="hint">ใน Safari ซ่อนแถบด้านบนไม่ได้<br>กดปุ่ม <b>แชร์</b> → <b>เพิ่มไปยังหน้าจอโฮม</b><br>แล้วเปิดจากไอคอน "เรือนไมล์"<br>(แตะเพื่อปิด)</div>
 <button id="exit">✕ ออกเต็มจอ</button>
 <dialog id="dlg"><form method="dialog"><div id="fields"></div><nav><button value="no" formnovalidate>ยกเลิก</button><button value="ok">ตกลง</button></nav></form></dialog>
 <script>
@@ -252,7 +263,7 @@ function fromText(t){
 }
 $('go').onclick=()=>{
  if(!window.L){banner('โหลดแผนที่ไม่ได้ เช็กเน็ตแล้วเปิดใหม่');return}
- $('fields').innerHTML='<label>ชื่อสถานที่ พิกัด หรือลิงก์ Google Maps</label><input id="place" type="text">';
+ $('fields').innerHTML='<label>ชื่อสถานที่ พิกัด หรือลิงก์ Google Maps</label><input id="place" type="search" autocomplete="off" autocorrect="off" enterkeyhint="go" placeholder="สถานที่ พิกัด หรือลิงก์">';
  $('dlg').returnValue='';
  $('dlg').onclose=async()=>{if($('dlg').returnValue!=='ok')return;
   let t=$('place').value.trim();if(!t)return;
@@ -278,9 +289,16 @@ $('go').onclick=()=>{
 };
 const ls=document.createElement('script');ls.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';ls.onload=initMap;document.head.appendChild(ls);
 
+$('dlg').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();if($('dlg').querySelector('form').reportValidity())$('dlg').close('ok')}});
+new MutationObserver(()=>$('dlg').classList.toggle('one',$('fields').querySelectorAll('input').length===1)).observe($('fields'),{childList:true});
+const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+$('hint').onclick=()=>$('hint').style.display='none';
+
 // ---------- เต็มจอ ----------
 function full(on){
  document.body.classList.toggle('full',on);
+ if(on&&watch==null)$('start').onclick();
+ $('hint').style.display=on&&!standalone&&/iPhone/.test(navigator.userAgent)?'block':'none';
  const d=document,el=d.documentElement;
  try{
   const f=on?el.requestFullscreen||el.webkitRequestFullscreen:(d.fullscreenElement||d.webkitFullscreenElement)&&(d.exitFullscreen||d.webkitExitFullscreen);
