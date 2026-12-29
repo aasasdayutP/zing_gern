@@ -10,19 +10,17 @@
 body{background:#000;color:#fff;height:100dvh;display:flex;flex-direction:column;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 #status{text-align:center;color:#999;font-size:15px}
 main{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;justify-content:safe center;align-items:center;gap:14px}
-#dialbox{width:min(92vw,46vh);aspect-ratio:1;position:relative;flex:none}
-#dialbox svg{width:100%;height:100%}
+#dialbox{width:min(80vw,44vh);aspect-ratio:1;position:relative;flex:none}
+#dialbox svg{width:100%;height:100%;overflow:visible}
+#fuelarc path{stroke:#1b2a38}#fuelarc path.on{stroke:#2b8cff}#fuelarc.low path.on{stroke:#ff3b30}
 #center{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center}
 #speed{font-size:min(23vw,11.5vh);font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
 .unit{color:#9ab;font-size:14px}#odobox{color:#cde;font-size:13px;margin-top:6px}
-#side{width:min(100%,320px);display:grid;grid-template-columns:34px 1fr 1fr;grid-template-rows:auto auto auto auto;gap:6px 10px;text-align:center}
-#clock{grid-column:2/4;font-size:28px;letter-spacing:2px}
-#gauge{grid-column:1;grid-row:1/5;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:#cde}
-#bar{flex:1;width:14px;min-height:60px;background:#14202c;border:1px solid #456;border-radius:8px;position:relative;overflow:hidden}
-#fill{position:absolute;left:0;right:0;bottom:0;height:0;background:#2b8cff}
+#side{width:min(100%,320px);display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;text-align:center}
+#clock{font-size:28px;letter-spacing:2px;align-self:center}
 .st b{display:block;font-size:22px;font-weight:500;font-variant-numeric:tabular-nums}.st span{color:#9ab;font-size:11px}
-#rangebox{grid-column:2/4}#rangebox b{font-size:30px}
-.low #fill{background:#ff3b30}.low #fuel,.low #range{color:#ff3b30}
+#rangebox{grid-column:1/3}#rangebox b{font-size:30px}
+.low #fuel,.low #range{color:#ff3b30}
 nav{display:flex;gap:8px}
 button{flex:1;font-size:15px;padding:14px 2px;border:0;border-radius:12px;background:#222;color:#fff}
 dialog{margin:auto;width:min(92vw,360px);background:#1c1c1e;color:#fff;border:0;border-radius:16px;padding:18px}
@@ -32,14 +30,14 @@ dialog nav{margin-top:14px}
 #mapbox{display:none}
 @media (orientation:landscape){
 body{gap:6px}
-main{display:grid;grid-template-columns:minmax(0,1fr) auto 140px;grid-template-rows:minmax(0,1fr);gap:12px;overflow:hidden;align-items:stretch}
+main{display:grid;grid-template-columns:minmax(0,1fr) auto 112px;grid-template-rows:minmax(0,1fr);gap:12px 14px;overflow:hidden;align-items:stretch}
 #mapbox{grid-area:1/1;display:block;position:relative;border-radius:14px;overflow:hidden;background:#111;isolation:isolate;border:1px solid #234;min-height:0}
-#dialbox{grid-area:1/2;width:min(40vw,calc(100dvh - 105px));align-self:center}
-body.full #dialbox{width:min(44vw,calc(100dvh - 30px))}
+#dialbox{grid-area:1/2;width:min(38vw,calc(100dvh - 128px));align-self:center;margin-right:min(3.5vw,24px)}
+body.full #dialbox{width:min(41vw,calc(100dvh - 30px))}
 #speed{font-size:min(9vw,19vh)}
-#side{grid-area:1/3;width:auto;align-self:stretch;align-content:space-between;grid-template-columns:30px 1fr;grid-template-rows:repeat(6,auto);gap:0 8px;min-height:0}
-#clock{grid-column:2;font-size:22px}#rangebox{grid-column:2}#rangebox b{font-size:26px}
-#gauge{grid-row:1/7}.st b{font-size:19px}.st span{font-size:10px}
+#side{grid-area:1/3;width:auto;align-self:stretch;align-content:space-between;grid-template-columns:1fr;gap:0;min-height:0}
+#clock{font-size:22px}#rangebox{grid-column:1}#rangebox b{font-size:26px}
+.st b{font-size:19px}.st span{font-size:10px}
 nav button{padding:8px 4px;font-size:15px}
 }
 #exit{display:none;position:fixed;z-index:2000;bottom:max(4px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);flex:none;white-space:nowrap;padding:4px 10px;background:#000a;color:#9ab;font-size:16px}
@@ -70,19 +68,21 @@ dialog.one nav{margin:0}dialog.one nav button{padding:12px 14px;white-space:nowr
   <div id="screen"><div id="yt"></div></div>
 </div>
  <div id="dialbox">
-  <svg viewBox="4 4 192 180" fill="none">
+  <svg viewBox="0 0 200 200" fill="none">
    <defs><radialGradient id="glow"><stop offset=".55" stop-color="#000"/><stop offset="1" stop-color="#0b3a75"/></radialGradient></defs>
    <circle cx="100" cy="100" r="90" stroke="#cde" stroke-width="1.2" stroke-dasharray="424.1 566" transform="rotate(135 100 100)"/>
    <line x1="37.8" y1="162.2" x2="44.1" y2="155.9" stroke="#cde" stroke-width="2"/><line x1="29.3" y1="152.4" x2="32.5" y2="150.0" stroke="#cde" stroke-width="0.8"/><line x1="22.4" y1="141.5" x2="25.9" y2="139.6" stroke="#cde" stroke-width="0.8"/><line x1="17.1" y1="129.6" x2="20.9" y2="128.3" stroke="#cde" stroke-width="0.8"/><line x1="13.7" y1="117.2" x2="22.5" y2="115.4" stroke="#cde" stroke-width="2"/><line x1="12.1" y1="104.3" x2="16.1" y2="104.1" stroke="#cde" stroke-width="0.8"/><line x1="12.4" y1="91.4" x2="16.4" y2="91.8" stroke="#cde" stroke-width="0.8"/><line x1="14.6" y1="78.6" x2="18.5" y2="79.6" stroke="#cde" stroke-width="0.8"/><line x1="18.7" y1="66.3" x2="27.0" y2="69.8" stroke="#cde" stroke-width="2"/><line x1="24.5" y1="54.8" x2="28.0" y2="56.8" stroke="#cde" stroke-width="0.8"/><line x1="32.0" y1="44.2" x2="35.1" y2="46.7" stroke="#cde" stroke-width="0.8"/><line x1="40.9" y1="34.8" x2="43.6" y2="37.8" stroke="#cde" stroke-width="0.8"/><line x1="51.1" y1="26.8" x2="56.1" y2="34.3" stroke="#cde" stroke-width="2"/><line x1="62.4" y1="20.4" x2="64.1" y2="24.1" stroke="#cde" stroke-width="0.8"/><line x1="74.5" y1="15.8" x2="75.6" y2="19.6" stroke="#cde" stroke-width="0.8"/><line x1="87.1" y1="13.0" x2="87.7" y2="16.9" stroke="#cde" stroke-width="0.8"/><line x1="100.0" y1="12.0" x2="100.0" y2="21.0" stroke="#cde" stroke-width="2"/><line x1="112.9" y1="13.0" x2="112.3" y2="16.9" stroke="#cde" stroke-width="0.8"/><line x1="125.5" y1="15.8" x2="124.4" y2="19.6" stroke="#cde" stroke-width="0.8"/><line x1="137.6" y1="20.4" x2="135.9" y2="24.1" stroke="#cde" stroke-width="0.8"/><line x1="148.9" y1="26.8" x2="143.9" y2="34.3" stroke="#cde" stroke-width="2"/><line x1="159.1" y1="34.8" x2="156.4" y2="37.8" stroke="#cde" stroke-width="0.8"/><line x1="168.0" y1="44.2" x2="164.9" y2="46.7" stroke="#cde" stroke-width="0.8"/><line x1="175.5" y1="54.8" x2="172.0" y2="56.8" stroke="#cde" stroke-width="0.8"/><line x1="181.3" y1="66.3" x2="173.0" y2="69.8" stroke="#ff453a" stroke-width="2"/><line x1="185.4" y1="78.6" x2="181.5" y2="79.6" stroke="#ff453a" stroke-width="0.8"/><line x1="187.6" y1="91.4" x2="183.6" y2="91.8" stroke="#ff453a" stroke-width="0.8"/><line x1="187.9" y1="104.3" x2="183.9" y2="104.1" stroke="#ff453a" stroke-width="0.8"/><line x1="186.3" y1="117.2" x2="177.5" y2="115.4" stroke="#ff453a" stroke-width="2"/><line x1="182.9" y1="129.6" x2="179.1" y2="128.3" stroke="#ff453a" stroke-width="0.8"/><line x1="177.6" y1="141.5" x2="174.1" y2="139.6" stroke="#ff453a" stroke-width="0.8"/><line x1="170.7" y1="152.4" x2="167.5" y2="150.0" stroke="#ff453a" stroke-width="0.8"/><line x1="162.2" y1="162.2" x2="155.9" y2="155.9" stroke="#ff453a" stroke-width="2"/>
    <circle id="arc" cx="100" cy="100" r="94" stroke="#ff7a1a" stroke-width="4" stroke-dasharray="0 591" transform="rotate(135 100 100)"/>
    <circle cx="100" cy="100" r="58" fill="url(#glow)" stroke="#2b8cff" stroke-width="2.5"/>
    <g id="ticks" fill="#cde" font-size="10" text-anchor="middle"></g>
+  <g id="fuelarc" stroke-width="7"><path d="M150.1 193.4A106 106 0 0 0 165.8 183.1"/><path d="M169.3 180.2A106 106 0 0 0 182.4 166.7"/><path d="M185.1 163.2A106 106 0 0 0 194.9 147.1"/><path d="M196.8 143.1A106 106 0 0 0 202.9 125.3"/><path d="M203.9 121.0A106 106 0 0 0 206.0 102.2"/><path d="M206.0 97.8A106 106 0 0 0 203.9 79.0"/><path d="M202.9 74.7A106 106 0 0 0 196.8 56.9"/><path d="M194.9 52.9A106 106 0 0 0 185.1 36.8"/><path d="M182.4 33.3A106 106 0 0 0 169.3 19.8"/><path d="M165.8 16.9A106 106 0 0 0 150.1 6.6"/></g>
+   <g fill="#cde" font-size="9" text-anchor="middle"><text x="136.9" y="199.7">E</text><text x="136.9" y="7.3">F</text></g>
   </svg>
   <div id="center"><div id="speed">0</div><div class="unit">km/h</div><div id="odobox">ODO <span id="odo">0</span> km</div></div>
  </div>
  <div id="side">
-  <div id="gauge">F<div id="bar"><div id="fill"></div></div>E<div>⛽</div></div>
-  <div id="clock"></div>
+   <div id="clock"></div>
+  <div class="st" id="tempbox"><b id="temp">--°</b><span>อากาศ · Open-Meteo</span></div>
   <div class="st" id="rangebox"><b id="range"></b><span>วิ่งได้อีก กม.</span></div>
   <div class="st"><b id="fuel"></b><span>ลิตร</span></div>
   <div class="st"><b id="live">--</b><span>กม./ลิตร สด</span></div>
@@ -128,8 +128,10 @@ function draw(){
  $('odo').textContent=Math.floor(s.odo);
  $('fuel').textContent=s.fuel.toFixed(1);$('range').textContent=Math.round(s.fuel*s.kmpl);
  $('trip').textContent=s.trip.toFixed(1);$('max').textContent=Math.round(s.max);
- $('fill').style.height=Math.min(100,s.fuel/s.tank*100)+'%';
- $('side').classList.toggle('low',s.fuel<=s.tank*0.25);
+ const bars=s.fuel>0?Math.min(10,Math.ceil(s.fuel/s.tank*10-.05)):0;
+ document.querySelectorAll('#fuelarc path').forEach((p,i)=>p.classList.toggle('on',i<bars));
+ $('fuelarc').classList.toggle('low',bars<=2);
+ $('side').classList.toggle('low',bars<=2);
 }
 // ค่าปรับตามความเร็ว (ค่าประมาณ แก้ได้)
 // [ความเร็ว, ตัวคูณจากค่า กม./ลิตร ที่ 60 กม./ชม.]
@@ -230,10 +232,11 @@ $('set').onclick=()=>ask([['ความจุถัง (ลิตร)',s.tank],
  s.tank=t;s.kmpl=k;s.fuel=Math.min(t,f);if(tr<=0.1){s.trip=0;s.max=0}else s.trip=tr;
 });
 draw();
-if(!s.fuel)$('status').textContent='กด "ตั้งค่า" ใส่น้ำมันที่มีตอนนี้';
+if(!s.fuel)$('status').textContent='กด "ตั้งค่า" ใส่น้ำมันที่มีตอนนี้ · v13';
+else $('status').textContent+=' · v13';
 
 // ---------- นำทาง (แผนที่ OpenStreetMap, เส้นทาง Valhalla โหมดสกู๊ตเตอร์) ----------
-let map=null,dot,line,here=null,follow=true,route=null,dest=null,off=0,asked=0;
+let map=null,dot,line,here=null,follow=true,route=null,passed=null,dest=null,off=0,asked=0;
 function initMap(){
  if(map||!window.L||!$('mapbox').offsetWidth)return;
  map=L.map('map',{zoomControl:false}).setView(here||[13.7563,100.5018],here?16:11);
@@ -254,7 +257,19 @@ function decode(str){
  return out;
 }
 const meters=(a,b)=>dist({latitude:a[0],longitude:a[1]},{latitude:b[0],longitude:b[1]})*1000;
-function drawLine(){if(!map)return;line&&line.remove();line=L.polyline(route.pts,{color:'#ff7a1a',weight:6}).addTo(map)}
+function clearLine(){line&&line.remove();passed&&passed.remove();line=passed=null}
+function drawLine(){
+ if(!map)return;clearLine();
+ passed=L.polyline([],{color:'#7f93a8',weight:5,opacity:.45}).addTo(map);
+ line=L.polyline(route.pts,{color:'#1a73ff',weight:7,opacity:.95}).addTo(map);
+ progress();
+}
+// ส่วนที่ขี่ผ่านแล้วเป็นเส้นจาง ส่วนที่เหลือเป็นสีฟ้า
+function progress(){
+ if(!line||!route||!route.at)return;
+ passed.setLatLngs([...route.pts.slice(0,route.i+1),route.at]);
+ line.setLatLngs([route.at,...route.pts.slice(route.i+1)]);
+}
 async function go(to){
  if(!here){
   banner('กำลังหาตำแหน่ง...');if(watch==null)$('start').onclick();
@@ -273,23 +288,30 @@ async function go(to){
   banner('ได้เส้นทางแล้ว '+leg.summary.length.toFixed(1)+' กม.');
  }catch(e){banner('หาเส้นทางไม่ได้: '+e.message);}
 }
-function stopNav(){dest=route=null;line&&line.remove();banner('')}
+function stopNav(){dest=route=null;clearLine();banner('')}
 function navUpdate(c){
  here=[c.latitude,c.longitude];initMap();
  if(map){dot.setLatLng(here);if(follow)map.setView(here,Math.max(map.getZoom(),16))}
  if(!route)return;
  // หาจุดบนเส้นทางที่ใกล้สุด (ฉายลงบนแต่ละช่วงเส้น)
- let best=1e9,bi=route.i;const k=Math.cos(here[0]*Math.PI/180);
- for(let i=0;i<route.pts.length-1;i++){
-  const a=route.pts[i],b=route.pts[i+1],dx=(b[1]-a[1])*k,dy=b[0]-a[0],l=dx*dx+dy*dy;
-  const t=l?Math.max(0,Math.min(1,((here[1]-a[1])*k*dx+(here[0]-a[0])*dy)/l)):0;
-  const d=meters(here,[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);
-  if(d<best){best=d;bi=i}
- }
+ let best=1e9,bi=route.i,at=route.at;const k=Math.cos(here[0]*Math.PI/180);
+ const scan=(from,maxAhead)=>{
+  let ahead=0;
+  for(let i=from;i<route.pts.length-1&&ahead<=maxAhead;i++){
+   const a=route.pts[i],b=route.pts[i+1],dx=(b[1]-a[1])*k,dy=b[0]-a[0],l=dx*dx+dy*dy;
+   const t=l?Math.max(0,Math.min(1,((here[1]-a[1])*k*dx+(here[0]-a[0])*dy)/l)):0;
+   const q=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],d=meters(here,q);
+   if(d<best){best=d;bi=i;at=q}
+   ahead+=i>from?meters(a,b):0;
+  }
+ };
+ // ดูช่วงข้างหน้าก่อน กันกระโดดข้ามไปเส้นขากลับที่อยู่ติดกัน ไม่เจอค่อยหาทั้งเส้น
+ scan(route.i,300);
+ if(best>40){best=1e9;scan(0,1e9)}
  if(meters(here,dest)<35){stopNav();banner('ถึงแล้ว');return}
  off=best>60?off+1:0;
  if(off>=4&&Date.now()-asked>20000){go(dest);return}
- route.i=bi;
+ if(best<=60){route.i=bi;route.at=at;progress()}else bi=route.i;
  const m=route.turns.find(m=>m.begin_shape_index>bi&&WORD[m.type]);
  if(!m)return;
  let d=meters(here,route.pts[bi+1]);
@@ -299,6 +321,23 @@ function navUpdate(c){
 }
 $('me').onclick=()=>{follow=true;map&&here&&map.setView(here,17)};
 $('stop').onclick=stopNav;
+// ค้นจากสองแหล่ง เผื่อแหล่งแรกไม่เจอหรือล่ม
+async function search(t){
+ let ok=false,list=[];
+ try{
+  const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=4&countrycodes=th&accept-language=th&q='+encodeURIComponent(t));
+  if(r.ok){list=await r.json();ok=true}
+ }catch(e){}
+ if(list.length)return list;
+ try{
+  const c=here||[13.7563,100.5018];
+  const r=await fetch('https://photon.komoot.io/api/?limit=8&lat='+c[0].toFixed(2)+'&lon='+c[1].toFixed(2)+'&q='+encodeURIComponent(t));
+  if(r.ok){ok=true;list=(await r.json()).features.filter(f=>f.properties.countrycode==='TH').slice(0,4).map(f=>{const p=f.properties;
+   return{lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],display_name:[p.name,p.street,p.district,p.city,p.state].filter(Boolean).join(', ')}})}
+ }catch(e){}
+ if(!ok)throw Error('offline');
+ return list;
+}
 // Plus Code ของ Google เช่น 7P52MF6M+C9 หรือแบบสั้น MF6M+98W
 const PC='23456789CFGHJMPQRVWX';
 function plusCode(t){
@@ -341,8 +380,8 @@ $('go').onclick=()=>{
   }
   banner('กำลังค้นหา...');
   try{
-   const list=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=4&countrycodes=th&accept-language=th&q='+encodeURIComponent(t))).json();
-   if(!list.length){banner('ไม่เจอสถานที่นี้');return}
+   const list=await search(t);
+   if(!list.length){banner('ไม่เจอ "'+t.slice(0,25)+'" ลองวางรหัสที่มี + จาก Google Maps');return}
    banner('');$('fields').innerHTML='<label>เลือกปลายทาง</label>';
    list.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='res';b.textContent=p.display_name;
     b.onclick=()=>{$('dlg').close('no');go([+p.lat,+p.lon])};$('fields').appendChild(b)});
@@ -357,6 +396,20 @@ $('dlg').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='
 new MutationObserver(()=>$('dlg').classList.toggle('one',$('fields').querySelectorAll('input').length===1)).observe($('fields'),{childList:true});
 const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 $('hint').onclick=()=>$('hint').style.display='none';
+
+// ---------- อุณหภูมิอากาศ (Open-Meteo) ----------
+let tempAt=0,tempOk=0;
+async function weather(){
+ if(!here||Date.now()-tempAt<(tempOk?600000:60000))return;
+ tempAt=Date.now();
+ try{
+  const r=await fetch('https://api.open-meteo.com/v1/forecast?current=temperature_2m&latitude='+here[0].toFixed(2)+'&longitude='+here[1].toFixed(2));
+  const v=(await r.json()).current.temperature_2m;
+  if(typeof v!=='number')throw 0;
+  $('temp').textContent=Math.round(v)+'°C';tempOk=Date.now();
+ }catch(e){if(Date.now()-tempOk>3600000){tempOk=0;$('temp').textContent='--°'}}
+}
+setInterval(weather,5000);
 
 // ---------- เต็มจอ ----------
 function full(on){
